@@ -6,6 +6,7 @@ require __DIR__ . '/../vendor/autoload.php';
 
 use App\Database;
 use App\Disponibilite;
+use App\Tarification;
 use App\Validation;
 
 Flight::set('flight.views.path', __DIR__ . '/../views');
@@ -46,10 +47,19 @@ Flight::route('POST /reserver', function () {
         ?? Disponibilite::verifier($pdo, $debut, $fin, (int) $couverts);   // R4
 
     if ($erreur === null) {
+        // R5, R6, R7 : calcul du montant (src/Tarification.php).
+        $stmt = $pdo->prepare('SELECT prix FROM menus WHERE code = :code');
+        $stmt->execute([':code' => $menu]);
+        $prix = (int) $stmt->fetchColumn();
+
+        $jours = (int) Validation::lireDate($debut)->diff(Validation::lireDate($fin))->format('%a') + 1;
+        $ecart = (int) Validation::lireDate($dateJour)->diff(Validation::lireDate($debut))->format('%r%a');
+        $montant = Tarification::montant($prix, (int) $couverts, $jours, $ecart);
+
         $stmt = $pdo->prepare(
             "INSERT INTO reservations
                 (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
-             VALUES (:client, :menu, :couverts, :debut, :fin, 0, 'confirmee', :jour)"
+             VALUES (:client, :menu, :couverts, :debut, :fin, :montant, 'confirmee', :jour)"
         );
         $stmt->execute([
             ':client' => $client,
@@ -57,10 +67,11 @@ Flight::route('POST /reserver', function () {
             ':couverts' => (int) $couverts,
             ':debut' => $debut,
             ':fin' => $fin,
+            ':montant' => $montant,
             ':jour' => $dateJour,
         ]);
         $message = 'Réservation n° ' . $pdo->lastInsertId() . ' enregistrée pour ' . $client
-            . ', du ' . $debut . ' au ' . $fin . ' (montant : 0 Ar pour l\'instant).';
+            . ', du ' . $debut . ' au ' . $fin . ' (montant : ' . number_format($montant, 0, '', ' ') . ' Ar).';
     }
 
     Flight::render('accueil', [
