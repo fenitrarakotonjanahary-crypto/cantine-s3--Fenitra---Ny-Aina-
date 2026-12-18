@@ -88,9 +88,9 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 
 ### Niveau 1
 
-1. 
-2. 
-3. 
+1. Les contrôles du navigateur (champ « nombre », champ « date ») ne protègent pas vraiment le serveur : l'utilisateur peut les contourner (outils de développement, curl, formulaire modifié, ancien navigateur) et envoyer n'importe quelle valeur directement à POST /reserver. Le navigateur sert seulement à aider l'utilisateur ; la vraie sécurité est dans le code PHP, qui ne doit jamais faire confiance à ce qui vient du client. C'est aussi pour cela que les champs sont en texte libre dans ce TP : on peut tester « abc » ou « 10/04/2026 » et voir que le serveur les refuse
+2. La règle est appliquée dans la requête SQL de Disponibilite::couvertsReserves() (fichier src/Disponibilite.php), avec la condition statut = 'confirmee' dans le WHERE du SUM(couverts). Comme tout passe par cette seule méthode, les réservations annulées ne sont jamais comptées. Si on l'oubliait, Mme Hanta verrait des jours « complets » alors que des clients ont annulé : des demandes valides seraient refusées à tort en R4 et la cuisine resterait à moitié vide (par exemple le 2026-03-10, 50 couverts de la réservation n° 4, annulée, seraient comptés en trop, et le cas N1-22 serait refusé au lieu d'être accepté)
+3. Quand une saisie viole plusieurs règles, un ordre fixe garantit qu'un seul message s'affiche et toujours le même : le résultat est prévisible, les tests sont reproductibles et l'utilisateur corrige les erreurs une par une. L'ordre sert aussi à ne faire les contrôles coûteux ou dépendants qu'après les précédents : R4 lit la base et suppose des dates valides, donc elle ne doit venir qu'après R1 et R2. Exemple : du « 2026-03-02 » au « 2026-03-01 » (date du jour 2026-03-02) viole R2 (la fin est avant le début) et R3 (le début n'est pas 2 jours après la date du jour) ; c'est R2 qui s'affiche, car R2 est contrôlée avant R3
 
 ### Niveau 2
 
