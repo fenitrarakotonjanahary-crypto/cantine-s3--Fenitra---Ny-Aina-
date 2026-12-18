@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/../vendor/autoload.php';
 
+use App\Annulation;
 use App\Database;
 use App\Disponibilite;
 use App\Tarification;
@@ -83,6 +84,28 @@ Flight::route('POST /reserver', function () {
             'client' => $client, 'menu' => $menu, 'couverts' => $couverts,
             'date_debut' => $debut, 'date_fin' => $fin,
         ],
+        'dateJour' => $dateJour !== '' ? $dateJour : '2026-03-02',
+    ]);
+});
+
+
+// T6 : annulation avec remboursement (R8).
+Flight::route('POST /annuler/@id', function (string $id) {
+    $pdo = Database::connexion();
+    $donnees = Flight::request()->data->getData();
+    $dateJour = trim(is_string($donnees['date_jour'] ?? null) ? $donnees['date_jour'] : '');
+
+    [$erreur, $remboursement, $pct] = Annulation::annuler($pdo, $id, $dateJour);
+
+    $message = $erreur ?? 'Réservation n° ' . $id . ' annulée : remboursement de '
+        . number_format($remboursement, 0, '', ' ') . ' Ar (' . $pct . ' %).';
+
+    Flight::render('accueil', [
+        'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
+        'menus' => $pdo->query('SELECT code, libelle, prix FROM menus ORDER BY prix')->fetchAll(),
+        'message' => $message,
+        'type' => $erreur === null ? 'succes' : 'erreur',
+        'saisie' => [],
         'dateJour' => $dateJour !== '' ? $dateJour : '2026-03-02',
     ]);
 });
