@@ -94,6 +94,6 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 
 ### Niveau 2
 
-1. 
-2. 
-3. 
+1. L'argent est gardé en entiers (Ariary) parce que les nombres à virgule sont stockés en binaire et ne représentent pas exactement la plupart des décimaux. En PHP, `0.1 + 0.2 == 0.3` donne `false` : la somme vaut en réalité 0.30000000000000004. Sur des prix, cette petite erreur ferait des montants faux d'un ou deux Ariary, et des comparaisons ou des totaux qui ne tombent pas juste. Avec des entiers et `intdiv`, le calcul est exact et reproductible, et l'arrondi à la centaine se fait sans `round()`
+2. Marquer la réservation « annulée » garde l'historique : on sait qu'elle a existé, on peut vérifier le remboursement et résoudre un litige avec le client. Avec une suppression, on perdrait par exemple le montant d'origine (le remboursement n'aurait plus de base de calcul) et la date d'annulation, ainsi que le nom du client et sa période, donc toute trace de ce qui a été remboursé. Le numéro de réservation disparaîtrait aussi du cahier de Mme Hanta. De plus, le statut suffit à libérer les places pour R4
+3. Avec la date du jour en paramètre, le résultat ne dépend pas du moment où on lance le test. Premier avantage : les jeux d'essai donnent toujours le même résultat (par exemple « début dans 2 jours » reste vrai demain comme dans un an), donc les tests sont reproductibles. Deuxième avantage : on peut tester les cas limites (écart de 2, 4, 5 ou 7 jours, réservation déjà commencée, ou la date du 2026-03-06 du cas N2-14) sans attendre ni changer l'heure du serveur
