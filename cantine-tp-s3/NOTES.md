@@ -4,10 +4,10 @@
 
 | | Nom et prénom | Numéro d'étudiant | Identifiant GitHub ou GitLab |
 |---|---|---|---|
-| Étudiant A | | ETU | |
-| Étudiant B | | ETU | |
+| Étudiant A | RAKOTONJANAHARY Fenitra Nomena| ETU004967 | fenitrarakotonjanahary-crypto|
+| Étudiant B | RAZAFINDRAVAHY Andry Ny Aina| ETU004668 | razafynewt-design|
 
-Adresse du dépôt public : 
+Adresse du dépôt public : https://github.com/fenitrarakotonjanahary-crypto/cantine-s3--Fenitra---Ny-Aina-.git
 
 ---
 
